@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: churn-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/raneemokidat/ai381-lab5.git
+    targetRevision: main
+    path: deploy/base
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: churn
+  # The HPA owns the number of replicas. Without this, selfHeal would keep setting
+  # replicas back to 2 while the HPA scales up, and the two would fight.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers: [/spec/replicas]
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: ["CreateNamespace=true", "RespectIgnoreDifferences=true"]

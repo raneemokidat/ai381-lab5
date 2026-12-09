@@ -1,0 +1,15 @@
+# CI changes only newTag (gitops-bump workflow), one commit per release
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: churn
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - gateway.yaml
+  - servicemonitor.yaml
+images:
+  - name: churn-api
+    newName: ghcr.io/raneemokidat/ai381-lab5
+    newTag: 831a16e
