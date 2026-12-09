@@ -67,11 +67,13 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-      - name: Publish to GHCR
+      - name: Publish to GHCR (amd64 + arm64, so it also runs on minikube on Apple Silicon)
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE"
-          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          docker buildx create --use --name multiarch
+          docker buildx build --platform linux/amd64,linux/arm64 --build-arg GIT_SHA="$GITHUB_SHA" -t "$IMAGE" --push .
+          DIGEST=$(docker buildx imagetools inspect "$IMAGE" | awk '/^Digest:/ {print $2; exit}')
           {
             echo "### Shipped"
             echo "| | |"; echo "|---|---|"
