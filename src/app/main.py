@@ -77,3 +77,4 @@ def predict(customer: Customer):
 @app.get("/metrics")
 def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+# Lab 5 release test
