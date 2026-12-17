@@ -12,4 +12,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/raneemokidat/ai381-lab5
-    newTag: 6a1e142
+    newTag: this-tag-does-not-exist
