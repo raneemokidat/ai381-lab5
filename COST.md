@@ -47,8 +47,8 @@ Formula: $ per 1M tokens = price per hour ÷ (tokens per second × 3600) × 1,00
 
 | Where | Model | Concurrency | TTFT (s) | Total tokens/s | Cost while running | $ per 1M tokens |
 |---|---|---|---|---|---|---|
-| My laptop (CPU / GPU: ____) | ____ | 1 | ____ | ____ | electricity only | about 0 |
-| My laptop (CPU / GPU: ____) | ____ | 4 | ____ | ____ | electricity only | about 0 |
+| My laptop (Apple Silicon Mac GPU, Ollama app) | qwen3:4b-instruct | 1 | 0.03 | 48.2 | electricity only | about 0 |
+| My laptop (Apple Silicon Mac GPU, Ollama app) | qwen3:4b-instruct | 4 | 5.06 | 48.7 | electricity only | about 0 |
 | Cloud size, 2 vCPU / 4 GiB | qwen2.5:3b | 1 | ____ | ____ | $0.216 per hour | ____ |
 | Cloud size, 2 vCPU / 4 GiB | qwen2.5:3b | 4 | ____ | ____ | $0.216 per hour | ____ |
 
