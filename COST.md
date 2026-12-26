@@ -49,13 +49,25 @@ Formula: $ per 1M tokens = price per hour ÷ (tokens per second × 3600) × 1,00
 |---|---|---|---|---|---|---|
 | My laptop (Apple Silicon Mac GPU, Ollama app) | qwen3:4b-instruct | 1 | 0.03 | 48.2 | electricity only | about 0 |
 | My laptop (Apple Silicon Mac GPU, Ollama app) | qwen3:4b-instruct | 4 | 5.06 | 48.7 | electricity only | about 0 |
-| Cloud size, 2 vCPU / 4 GiB | qwen2.5:3b | 1 | ____ | ____ | $0.216 per hour | ____ |
-| Cloud size, 2 vCPU / 4 GiB | qwen2.5:3b | 4 | ____ | ____ | $0.216 per hour | ____ |
+| Cloud size: CPU only, 2 threads (see note) | qwen3:4b-instruct | 1 | 0.04 | 26.8 | $0.216 per hour | **$2.24** |
+| Cloud size: CPU only, 2 threads (see note) | qwen3:4b-instruct | 4 | 7.01 | 27.5 | $0.216 per hour | **$2.18** |
 
-Example of the formula: at 8 tokens/s, 0.216 ÷ (8 × 3600) × 1,000,000 = **$7.50 per 1M tokens**.
+My number: 0.216 ÷ (27.5 × 3600) × 1,000,000 = **$2.18 per 1M tokens** (at concurrency 4).
 
-**Cold start:** the cloud-size container took ____ seconds to answer its first request. Scale to zero costs
-nothing while idle, but after idle the first user waits this long.
+**How I measured the cloud size (note):** the GHCR image from `llm-image.yml` runs on my laptop with `--cpus 2 --memory 4g`
+and answers on port 8003 (cold start 5.4 s), but it is amd64 and my Mac is arm64, so under emulation one short answer took
+more than 20 minutes and the benchmark never finished. So I measured CPU-only speed natively instead: the Ollama app with
+`num_gpu 0` and `num_thread 2` (like 2 vCPU). The qwen2.5:3b download failed, so I used qwen3:4b-instruct, which was already
+on my laptop. Apple Silicon cores are faster than one cloud vCPU, so a real Azure 2 vCPU would probably be slower, which
+makes the real cost per 1M tokens higher than $2.18.
+
+**Cold start:** the cloud-size container answered `/v1/models` after about **5.4 seconds**, because the model is baked
+into the image (no download at start). The first real question waits longer, while the model loads into memory.
+Scale to zero costs nothing while idle, but after idle the first user pays this wait.
+
+**amd64 vs arm64:** the image was built by GitHub Actions on an amd64 runner, and my laptop is an Apple Silicon (arm64) Mac,
+so `docker pull` failed with *no matching manifest*. I ran it with `--platform linux/amd64` (Rosetta emulation), so my
+cloud-size tokens/s is probably a bit lower than on a real amd64 cloud CPU like Azure's.
 
 **Concurrency 4 on 2 vCPU:** total tokens/s barely grows and TTFT grows a lot, because the 4 requests share the
 same 2 CPU cores and wait in a queue. CPU-only serving does not scale with concurrency; a GPU (or more replicas) does.
