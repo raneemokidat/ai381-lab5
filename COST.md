@@ -38,3 +38,29 @@ Kubernetes control (Argo CD, HPA tuning, our own Prometheus and Gateway), becaus
 Container Apps wins for one small model API with quiet periods, because it scales to zero and the free grant covers a student
 or demo workload, so we pay almost nothing and do not manage nodes at all.
 The trade-off is cold starts and less control on Container Apps, against a fixed monthly bill and more operations work on AKS.
+## Lab 6: the LLM (Qwen on Ollama; the cloud size is qwen2.5:3b on CPU)
+
+Numbers from `python -m llm.benchmark` on my laptop (Part 1) and the cloud-size run (Part 2, Option B:
+the GHCR image from `llm-image.yml` run on my laptop with `--cpus 2 --memory 4g`, port 8003).
+Price: Azure Container Apps, 2 vCPU / 4 GiB while running = **$0.216 per hour**.
+Formula: $ per 1M tokens = price per hour ÷ (tokens per second × 3600) × 1,000,000.
+
+| Where | Model | Concurrency | TTFT (s) | Total tokens/s | Cost while running | $ per 1M tokens |
+|---|---|---|---|---|---|---|
+| My laptop (CPU / GPU: ____) | ____ | 1 | ____ | ____ | electricity only | about 0 |
+| My laptop (CPU / GPU: ____) | ____ | 4 | ____ | ____ | electricity only | about 0 |
+| Cloud size, 2 vCPU / 4 GiB | qwen2.5:3b | 1 | ____ | ____ | $0.216 per hour | ____ |
+| Cloud size, 2 vCPU / 4 GiB | qwen2.5:3b | 4 | ____ | ____ | $0.216 per hour | ____ |
+
+Example of the formula: at 8 tokens/s, 0.216 ÷ (8 × 3600) × 1,000,000 = **$7.50 per 1M tokens**.
+
+**Cold start:** the cloud-size container took ____ seconds to answer its first request. Scale to zero costs
+nothing while idle, but after idle the first user waits this long.
+
+**Concurrency 4 on 2 vCPU:** total tokens/s barely grows and TTFT grows a lot, because the 4 requests share the
+same 2 CPU cores and wait in a queue. CPU-only serving does not scale with concurrency; a GPU (or more replicas) does.
+
+**When is a hosted API cheaper?** For our small, spiky traffic, a hosted pay-per-token API is cheaper: we pay only for
+the tokens we use, with no cold start and a stronger model, while our own server costs $0.216 for every running hour
+even when it generates few tokens. Running our own server pays off only with steady, high traffic that keeps it busy,
+or when the data must not leave our own infrastructure (privacy).
